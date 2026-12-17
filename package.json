@@ -1,0 +1,13 @@
+{
+  "name": "e4-prototip-entrades",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Prototip de laboratori: fallades de lògica de negoci en una API de venda d'entrades (ASIX)",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/",
+    "proves": "node proves/executa-proves.js"
+  }
+}
