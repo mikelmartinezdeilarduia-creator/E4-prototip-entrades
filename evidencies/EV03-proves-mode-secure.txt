@@ -1,0 +1,43 @@
+﻿=== Proves contra http://127.0.0.1:3003 · mode de l'API: secure · 2026-12-17T19:13:51.819Z ===
+
+[P1] R01/R02 · Compra legítima: tram 1 (Anticipada, 18,00 €), quantity 1
+  HTTP 201 · {"compra_id":1,"tram":"Anticipada","quantitat":1,"import_cents":1800,"entrada":"ENT-6A98B9A7","transaccio":"SIM-27f6f3a1"}
+  BD: estoc tram 1 = 1 (abans 2) · compres confirmades = 1
+  → CONTROL OK  compra registrada a 18.00 € i estoc 2 → 1
+
+[P2] R03 · Preu manipulat: tram 1 amb price_cents = 1 i total_cents = 0 (preu oficial 18,00 €)
+  HTTP 201 · {"compra_id":1,"tram":"Anticipada","quantitat":1,"import_cents":1800,"entrada":"ENT-F537A84F","transaccio":"SIM-aa01758f"}
+  BD: import registrat a la compra = 18.00 €
+  → CONTROL OK  import registrat 18.00 € (esperat 18,00 €)
+
+[P3] R04 · Tram esgotat: tram 2 (Primera tanda, estoc 0), quantity 1
+  HTTP 409 · {"error":"sense_estoc","missatge":"No queden prou entrades en aquest tram.","ref":"5bd3d7b5"}
+  BD: estoc tram 2 = 0 · compres confirmades = 0
+  → CONTROL OK  HTTP 409, 0 entrades emeses, estoc final 0
+
+[P4] R04 (risc R3) · 3 peticions simultànies al tram 1 (queden 2 places)
+  Codis HTTP: 201, 201, 409
+  BD: compres confirmades = 2 · estoc final = 0
+  → CONTROL OK  2 confirmades per 2 places, estoc final 0 (esperat 2 i 0)
+
+[P5] R05 · JSON malformat: cos = {"tram_id": 1,
+  HTTP 400 · {"error":"peticio_invalida","missatge":"El cos de la petició no és JSON vàlid.","ref":"a6fd8ac7"}
+  Capçalera X-Powered-By: (absent)
+  → CONTROL OK  resposta genèrica amb referència; detall només al log
+
+[P6] R02/R05 · Quantitat negativa: tram 3 (Taquilla, estoc 50), quantity = -5
+  HTTP 400 · {"error":"peticio_invalida","missatge":"quantity ha de ser un enter entre 1 i 6.","ref":"dcfe8169"}
+  BD: estoc tram 3 = 50 (abans 50) · compres creades = 0
+  → CONTROL OK  HTTP 400, estoc final 50, compres creades 0
+
+=== Resum ===
+┌─────────┬──────┬───────────┬──────────────┬─────────────────────────────────────────────────────────────┐
+│ (index) │ id   │ requisit  │ resultat     │ detall                                                      │
+├─────────┼──────┼───────────┼──────────────┼─────────────────────────────────────────────────────────────┤
+│ 0       │ 'P1' │ 'R01/R02' │ 'CONTROL OK' │ 'compra registrada a 18.00 € i estoc 2 → 1'                 │
+│ 1       │ 'P2' │ 'R03'     │ 'CONTROL OK' │ 'import registrat 18.00 € (esperat 18,00 €)'                │
+│ 2       │ 'P3' │ 'R04'     │ 'CONTROL OK' │ 'HTTP 409, 0 entrades emeses, estoc final 0'                │
+│ 3       │ 'P4' │ 'R04'     │ 'CONTROL OK' │ '2 confirmades per 2 places, estoc final 0 (esperat 2 i 0)' │
+│ 4       │ 'P5' │ 'R05'     │ 'CONTROL OK' │ 'resposta genèrica amb referència; detall només al log'     │
+│ 5       │ 'P6' │ 'R02/R05' │ 'CONTROL OK' │ 'HTTP 400, estoc final 50, compres creades 0'               │
+└─────────┴──────┴───────────┴──────────────┴─────────────────────────────────────────────────────────────┘

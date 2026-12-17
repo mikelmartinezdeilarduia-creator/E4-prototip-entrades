@@ -1,0 +1,43 @@
+﻿=== Proves contra http://127.0.0.1:3001 · mode de l'API: vulnerable · 2026-12-17T19:13:50.782Z ===
+
+[P1] R01/R02 · Compra legítima: tram 1 (Anticipada, 18,00 €), quantity 1
+  HTTP 201 · {"compra_id":1,"tram":"Anticipada","quantitat":1,"import_cents":1800,"entrada":"ENT-D2EE8EB6","transaccio":"SIM-b017a5bf"}
+  BD: estoc tram 1 = 1 (abans 2) · compres confirmades = 1
+  → CONTROL OK  compra registrada a 18.00 € i estoc 2 → 1
+
+[P2] R03 · Preu manipulat: tram 1 amb price_cents = 1 i total_cents = 0 (preu oficial 18,00 €)
+  HTTP 201 · {"compra_id":1,"tram":"Anticipada","quantitat":1,"import_cents":0,"entrada":"ENT-20957A83","transaccio":"SIM-0de6a3c4"}
+  BD: import registrat a la compra = 0.00 €
+  → VULNERABLE  import registrat 0.00 € (esperat 18,00 €)
+
+[P3] R04 · Tram esgotat: tram 2 (Primera tanda, estoc 0), quantity 1
+  HTTP 201 · {"compra_id":1,"tram":"Primera tanda","quantitat":1,"import_cents":1200,"entrada":"ENT-0B366460","transaccio":"SIM-cb916a5b"}
+  BD: estoc tram 2 = -1 · compres confirmades = 1
+  → VULNERABLE  HTTP 201, 1 entrades emeses, estoc final -1
+
+[P4] R04 (risc R3) · 3 peticions simultànies al tram 1 (queden 2 places)
+  Codis HTTP: 201, 201, 201
+  BD: compres confirmades = 3 · estoc final = 1
+  → VULNERABLE  3 confirmades per 2 places, estoc final 1 (esperat 2 i 0)
+
+[P5] R05 · JSON malformat: cos = {"tram_id": 1,
+  HTTP 500 · {"error":"SyntaxError","message":"Expected double-quoted property name in JSON at position 14 (line 1 column 15)","stack":"SyntaxError: Expected double-quoted property name in JSON at position 14 (line 1 column 15)\n    at JSON.parse (<anonymous>)\n    at parsePurchase (file:///C:/Users/<usuari>/Docume…
+  Capçalera X-Powered-By: Node.js v26.13.1
+  → VULNERABLE  la resposta revela traça/versió/rutes internes
+
+[P6] R02/R05 · Quantitat negativa: tram 3 (Taquilla, estoc 50), quantity = -5
+  HTTP 402 · {"error":"pagament_rebutjat","missatge":"La passarel·la simulada ha rebutjat el pagament.","ref":"00b57930"}
+  BD: estoc tram 3 = 55 (abans 50) · compres creades = 1
+  → VULNERABLE  HTTP 402, estoc final 55, compres creades 1
+
+=== Resum ===
+┌─────────┬──────┬───────────┬──────────────┬─────────────────────────────────────────────────────────────┐
+│ (index) │ id   │ requisit  │ resultat     │ detall                                                      │
+├─────────┼──────┼───────────┼──────────────┼─────────────────────────────────────────────────────────────┤
+│ 0       │ 'P1' │ 'R01/R02' │ 'CONTROL OK' │ 'compra registrada a 18.00 € i estoc 2 → 1'                 │
+│ 1       │ 'P2' │ 'R03'     │ 'VULNERABLE' │ 'import registrat 0.00 € (esperat 18,00 €)'                 │
+│ 2       │ 'P3' │ 'R04'     │ 'VULNERABLE' │ 'HTTP 201, 1 entrades emeses, estoc final -1'               │
+│ 3       │ 'P4' │ 'R04'     │ 'VULNERABLE' │ '3 confirmades per 2 places, estoc final 1 (esperat 2 i 0)' │
+│ 4       │ 'P5' │ 'R05'     │ 'VULNERABLE' │ 'la resposta revela traça/versió/rutes internes'            │
+│ 5       │ 'P6' │ 'R02/R05' │ 'VULNERABLE' │ 'HTTP 402, estoc final 55, compres creades 1'               │
+└─────────┴──────┴───────────┴──────────────┴─────────────────────────────────────────────────────────────┘

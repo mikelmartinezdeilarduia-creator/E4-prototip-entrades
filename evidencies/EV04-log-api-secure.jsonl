@@ -1,0 +1,9 @@
+﻿{"ts":"2026-12-17T19:13:51.903Z","level":"info","event":"compra_confirmada","req_id":"31839144","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","compra_id":1,"tram_id":1,"quantitat":1,"import_cents":1800}
+{"ts":"2026-12-17T19:13:51.923Z","level":"warn","event":"preu_client_ignorat","req_id":"dde821f4","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","tram_id":1,"enviat":0,"oficial_cents":1800}
+{"ts":"2026-12-17T19:13:51.994Z","level":"info","event":"compra_confirmada","req_id":"dde821f4","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","compra_id":1,"tram_id":1,"quantitat":1,"import_cents":1800}
+{"ts":"2026-12-17T19:13:52.013Z","level":"warn","event":"compra_rebutjada_sense_estoc","req_id":"5bd3d7b5","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","tram_id":2,"quantitat":1}
+{"ts":"2026-12-17T19:13:52.035Z","level":"warn","event":"compra_rebutjada_sense_estoc","req_id":"ab0c5473","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","tram_id":1,"quantitat":1}
+{"ts":"2026-12-17T19:13:52.102Z","level":"info","event":"compra_confirmada","req_id":"3b3c7b31","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","compra_id":1,"tram_id":1,"quantitat":1,"import_cents":1800}
+{"ts":"2026-12-17T19:13:52.105Z","level":"info","event":"compra_confirmada","req_id":"62994229","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","compra_id":2,"tram_id":1,"quantitat":1,"import_cents":1800}
+{"ts":"2026-12-17T19:13:52.119Z","level":"warn","event":"peticio_invalida","req_id":"a6fd8ac7","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","detall":"El cos de la peticiÃ³ no Ã©s JSON vÃ lid."}
+{"ts":"2026-12-17T19:13:52.124Z","level":"warn","event":"peticio_invalida","req_id":"dcfe8169","ip":"127.0.0.1","metode":"POST","ruta":"/api/compres","detall":"quantity ha de ser un enter entre 1 i 6."}

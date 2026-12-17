@@ -1,0 +1,24 @@
+﻿▶ mode secure (després de la correcció)
+  ✔ R01/R02 compra legítima: 201, entrada emesa, estoc 2 → 1 (70.8709ms)
+  ✔ R03 price_cents=1 / total_cents=0 → es registra el preu oficial 18,00 € (45.3946ms)
+  ✔ R04 tram esgotat → 409 i cap entrada (10.1187ms)
+  ✔ R04/R3 tres peticions simultànies per 2 places → 2 confirmades, 1 rebutjada, estoc 0 (50.643ms)
+  ✔ R05 JSON malformat → 400 genèric, sense traça; detall només al log (2.8929ms)
+  ✔ R02/R05 quantitat negativa o no entera → 400 i estoc intacte (7.2861ms)
+✔ mode secure (després de la correcció) (204.2636ms)
+▶ mode vulnerable (abans de la correcció) — les proves HAN de detectar la fallada
+  ✔ R03 falla: es registra l'import enviat pel client (48.0347ms)
+  ✔ R04 falla: es ven una entrada d'un tram esgotat (45.138ms)
+  ✔ R05 falla: la resposta conté la traça (3.1953ms)
+✔ mode vulnerable (abans de la correcció) — les proves HAN de detectar la fallada (99.7222ms)
+▶ mode race — preu i estoc comprovats però no atòmics
+  ✔ R3 falla: 3 compres confirmades per 2 places (42.1051ms)
+✔ mode race — preu i estoc comprovats però no atòmics (45.8961ms)
+ℹ tests 10
+ℹ suites 3
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 478.0187
