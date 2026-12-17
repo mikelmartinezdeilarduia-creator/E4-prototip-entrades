@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrades · laboratori</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  .avís { background: #fff4d6; border: 1px solid #e7c565; padding: .5rem .8rem; border-radius: 6px; font-size: .9rem; }
+  .mode { font-family: monospace; padding: 2px 6px; border-radius: 4px; background: #eef; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
+  .esgotat { color: #a33; font-weight: 600; }
+  button { padding: .35rem .8rem; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  pre { background: #f5f6f8; padding: .8rem; border-radius: 6px; white-space: pre-wrap; }
+  .ok { border-left: 4px solid #2a8a4a; } .ko { border-left: 4px solid #b33; }
+</style>
+</head>
+<body>
+<h1 id="esdeveniment">Carregant…</h1>
+<p class="avís">Entorn de laboratori: dades fictícies i pagament simulat. Mode de l'API: <span class="mode" id="mode">?</span></p>
+<table>
+  <thead><tr><th>Tram</th><th>Preu</th><th>Disponibles</th><th>Quantitat</th><th></th></tr></thead>
+  <tbody id="trams"></tbody>
+</table>
+<h2 style="font-size:1rem">Resultat</h2>
+<pre id="resultat">Encara no s'ha fet cap compra.</pre>
+<script>
+const eur = (c) => (c / 100).toLocaleString('ca-ES', { style: 'currency', currency: 'EUR' });
+async function carrega() {
+  const r = await fetch('/api/trams'); const d = await r.json();
+  document.getElementById('mode').textContent = d.mode;
+  document.getElementById('esdeveniment').textContent = d.trams[0]?.esdeveniment + ' · ' + d.trams[0]?.data.replace('T', ' ');
+  const tb = document.getElementById('trams'); tb.innerHTML = '';
+  for (const t of d.trams) {
+    const tr = document.createElement('tr');
+    const esgotat = t.estoc <= 0;
+    tr.innerHTML = `<td>${t.nom}</td><td>${eur(t.preu_cents)}</td>
+      <td class="${esgotat ? 'esgotat' : ''}">${esgotat ? 'Esgotat' : t.estoc}</td>
+      <td><input type="number" min="1" max="6" value="1" style="width:3.5rem" ${esgotat ? 'disabled' : ''}></td>
+      <td><button ${esgotat ? 'disabled' : ''}>Comprar</button></td>`;
+    // La interfície envia el preu que mostra (com fan molts clients): és el camp que s'intercepta amb Burp.
+    tr.querySelector('button').onclick = () => compra(t, Number(tr.querySelector('input').value));
+    tb.appendChild(tr);
+  }
+}
+async function compra(t, quantity) {
+  const body = { tram_id: t.id, quantity, price_cents: t.preu_cents, total_cents: t.preu_cents * quantity };
+  const r = await fetch('/api/compres', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  const out = document.getElementById('resultat');
+  out.className = r.ok ? 'ok' : 'ko';
+  out.textContent = r.ok
+    ? `Compra confirmada (HTTP ${r.status})\nEntrada: ${d.entrada}\nTram: ${d.tram} × ${d.quantitat}\nImport cobrat (simulat): ${eur(d.import_cents)}\nTransacció: ${d.transaccio}`
+    : `Compra rebutjada (HTTP ${r.status})\n` + JSON.stringify(d, null, 2);
+  carrega();
+}
+carrega();
+</script>
+</body>
+</html>
